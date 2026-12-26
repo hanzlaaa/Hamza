@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Hamna</title>
+<meta name="claude:search" content="An animated friendship tribute to Hamna from Hamza. Visitors spin a 3D ring of photos, flip photo cards and open a letter, with petals drifting in a maroon and gold design.">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Mukta:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#3a0a1c;--deep:#1f0610;--rose:#e0607e;--gold:#eec880;--blush:#ffece6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(circle at 50% 20%,#6d1634,var(--bg) 45%,var(--deep));color:var(--blush);font:300 1.1rem/1.6 Mukta,sans-serif;text-align:center;overflow-x:hidden}
+h1,h2{font-family:Gloock,serif;font-weight:400;color:var(--gold);line-height:1.1}
+h1{font-size:clamp(4rem,22vw,9rem);text-shadow:0 2px 0 #a9793a,0 4px 0 #8a5d2a,0 6px 0 #6b451e,0 18px 30px #0008;animation:float 5s ease-in-out infinite}
+h2{font-size:2.1rem;margin-bottom:.6rem}
+@keyframes float{50%{transform:translateY(-8px) rotateX(10deg)}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+header{padding:48px 16px 20px;perspective:600px}
+.stage{height:460px;perspective:1100px;touch-action:pan-y;cursor:grab;user-select:none}
+.ring{position:relative;width:180px;height:300px;margin:70px auto;transform-style:preserve-3d}
+.ring img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:3px solid var(--gold);border-radius:90px 90px 10px 10px;box-shadow:0 0 30px #eec88055;-webkit-box-reflect:below 8px linear-gradient(transparent 65%,#0005)}
+section{padding:70px 18px}
+.cards{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;perspective:1200px}
+.card{width:min(300px,86vw);aspect-ratio:9/14;position:relative;transform-style:preserve-3d;transition:transform .9s;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.card.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:150px 150px 14px 14px;overflow:hidden;border:2px solid var(--gold)}
+.face img{width:100%;height:100%;object-fit:cover}
+.back{transform:rotateY(180deg);background:linear-gradient(160deg,#8d2142,#2b0814);display:flex;flex-direction:column;justify-content:center;padding:28px}
+.back b{font:400 1.7rem/1.2 Gloock,serif;color:var(--gold);margin-bottom:12px}
+.env{margin:30px auto;max-width:430px;perspective:900px}
+.open{font:500 1.1rem Mukta,sans-serif;background:var(--gold);color:var(--deep);border:0;border-radius:40px;padding:14px 30px;cursor:pointer;box-shadow:0 5px 0 #9c7136}
+.letter{background:var(--blush);color:#3a0a1c;text-align:left;padding:28px;border-radius:8px;margin-top:24px;transform-origin:top;transform:rotateX(-90deg);max-height:0;opacity:0;overflow:hidden;transition:transform 1.1s,opacity .8s,max-height 1.1s}
+.letter.on{transform:none;max-height:900px;opacity:1}
+.letter p{margin-bottom:14px}
+footer{padding:30px 16px 60px;font:400 1.6rem Gloock,serif;color:var(--rose)}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.gifts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:20px}
+.gifts button{font-size:3.5rem;background:#ffffff14;border:2px solid var(--gold);border-radius:20px;width:100px;height:100px;cursor:pointer;animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{80%{transform:none}85%{transform:rotate(-12deg) scale(1.1)}90%{transform:rotate(12deg)}95%{transform:rotate(-6deg)}}
+dialog{margin:auto;width:min(340px,90vw);background:var(--bg);color:var(--blush);border:2px solid var(--gold);border-radius:24px;padding:18px;text-align:center}
+dialog[open]{animation:pop .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotateY(180deg)}}
+dialog::backdrop{background:#000b}
+dialog img{width:100%;max-height:55vh;object-fit:contain;margin-bottom:10px}
+.memory{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:8px;max-width:380px;margin:20px auto}
+.memory button{aspect-ratio:3/4;font-size:1.6rem;color:var(--gold);background:#8d2142;border:2px solid var(--gold);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .35s}
+.memory button.up{transform:rotateY(180deg)}
+.memory img{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(270px,80vw);aspect-ratio:9/16;margin:20px auto}
+.puzzle button{border:0;background-size:300% 300%;cursor:pointer}
+.puzzle button.sel{outline:4px solid #fff;z-index:1}
+#fortune{font:400 1.5rem Gloock,serif;color:var(--gold);margin-top:24px;min-height:3em}
+@media(prefers-reduced-motion:reduce){.gifts button,dialog[open]{animation:none}h1{animation:none}.card,.letter{transition:none}canvas{display:none}}
+body{background:linear-gradient(160deg,#2b2348,#4a3156 50%,#24404a);background-attachment:fixed}
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(80px);opacity:.4;animation:drift 24s ease-in-out infinite alternate}
+.orbs i:nth-child(1){background:#d98ab0;top:-25%;left:-25%}
+.orbs i:nth-child(2){background:#7fb8c4;bottom:-25%;right:-30%;animation-delay:-9s}
+.orbs i:nth-child(3){background:#b7a1e3;top:30%;left:30%;animation-delay:-16s}
+@keyframes drift{to{transform:translate(12vw,10vh) scale(1.2)}}
+section,#vault{background:#ffffff12;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffff2e;border-radius:28px;margin:24px auto;max-width:620px;width:calc(100% - 24px)}
+#vault{padding-top:24px}#vault[hidden]{display:none}
+dialog::backdrop{background:#1a143066;backdrop-filter:blur(10px)}
+dialog{background:#4a3156e6}
+@media(prefers-reduced-motion:reduce){.orbs i{animation:none}}
+.orbs b{position:absolute;font-weight:400;line-height:1;opacity:.75;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateY(-24px) rotate(40deg)}}
+section,#vault{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+@media(prefers-reduced-motion:reduce){.orbs b{animation:none}}
+</style>
+</head>
+<body>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<header>
+<h1>Hamna</h1>
+<p>My best friend, and my favourite person to celebrate.<br>Made with love by Hamza.</p>
+</header>
+<p>Your photos are hiding. Go and find them.</p>
+<section>
+<h2>Mystery gifts</h2>
+<p>Each box holds a surprise. <b id="count">0 of 5 found</b></p>
+<div class="gifts" id="gifts"></div>
+</section>
+<div id="vault" hidden>
+<h2>You unlocked your photo ring</h2>
+<div class="stage" id="stage"><div class="ring" id="ring">
+<img src="img/25722.jpg" alt="Hamna in sunglasses under a tree">
+<img src="img/25724.jpg" alt="Hamna in a maroon embroidered suit">
+<img src="img/25734.jpg" alt="Hamna at a restaurant table">
+<img src="img/25721.jpg" alt="Hamna beside a brick wall and vines">
+<img src="img/25723.jpg" alt="Hamna sitting in a garden café">
+</div></div>
+<p>Swipe to spin it.</p>
+</div>
+
+<section>
+<h2>Match the pairs</h2>
+<p id="mm">Find all five pairs.</p>
+<div class="memory" id="memory"></div>
+</section>
+
+<section>
+<h2>Picture puzzle</h2>
+<p id="pm">Tap two pieces to swap them.</p>
+<div class="puzzle" id="puzzle"></div>
+<button class="open" id="again">New puzzle</button>
+</section>
+
+<section>
+<h2>Lucky button</h2>
+<p>You never know what it will say.</p>
+<button class="open lucky" id="lucky">Press your luck</button>
+<p id="fortune" aria-live="polite"></p>
+</section>
+
+<dialog id="pop"><img id="popimg" alt="Hamna"><h2 id="popt"></h2><p id="pops"></p><form method="dialog"><button class="open">Keep going</button></form></dialog>
+
+<section class="env">
+<h2>A letter for you</h2>
+<button class="open" id="open" aria-expanded="false">Open the letter</button>
+<div class="letter" id="letter">
+<p>Dear Hamna,</p>
+<p>Some people make life louder. You make it better. Thank you for listening, for laughing with me, and for staying when days were ordinary or hard.</p>
+<p>I don’t say it enough, so I built it instead: I’m really grateful you’re my best friend.</p>
+<p>I hope life is as kind to you as you have been to me.</p>
+<p>With love,<br>Hamza</p>
+</div>
+</section>
+<footer>Always on your side, Hamna ♥</footer>
+
+<script>
+const ring=document.getElementById('ring'),imgs=[...ring.children],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+imgs.forEach((m,i)=>{m.style.transform=`rotateY(${i*72}deg) translateZ(230px)`;m.draggable=false});
+let a=0,v=0,x=null;
+const st=document.getElementById('stage');
+st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};
+st.onpointermove=e=>{if(x!==null){v=(e.clientX-x)*.4;a+=v;x=e.clientX}};
+st.onpointerup=st.onpointercancel=()=>x=null;
+
+const $=id=>document.getElementById(id),mix=l=>{for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l},any=l=>l[Math.random()*l.length|0];
+const burst=()=>{for(let i=0;i<50;i++)P.push(make(Math.random()*innerWidth,-Math.random()*200))};
+const data=[['25722','Effortlessly cool','One pair of shades and the whole garden becomes your photoshoot.'],
+['25724','Pure grace','In maroon and mehndi, you look like celebration itself.'],
+['25734','My food partner','The best meals are the ones with you across the table.'],
+['25721','Sunshine soul','You bring warmth to every corner you stand in.'],
+['25723','Calm and real','Even sitting quietly, your company feels like home.']];
+const add=(box,fn)=>{const b=document.createElement('button');b.onclick=()=>fn(b);$(box).append(b);return b};
+let found=0;
+mix([...data]).forEach(([f,t,s])=>{let opened=false;add('gifts',b=>{if(!opened){opened=true;b.textContent=any(['💖','🌸','✨','🦋']);b.style.animation='none';$('count').textContent=++found+' of 5 found';if(found===5)$('vault').hidden=false}
+$('popimg').src=`img/${f}.jpg`;$('popt').textContent=t;$('pops').textContent=s;$('pop').showModal();burst()}).textContent='🎁'});
+
+let first=null,busy=false,pairs=0;
+mix([...data,...data]).forEach(([f])=>{add('memory',b=>{if(busy||b.classList.contains('up'))return;b.classList.add('up');b.innerHTML=`<img src="img/${f}.jpg" alt="Hamna">`;b.dataset.f=f;
+if(!first){first=b;return}
+if(first.dataset.f===f){first=null;if(++pairs===5){$('mm').textContent='All matched! You are a genius, Hamna.';burst()}}
+else{busy=true;setTimeout(()=>{[first,b].forEach(q=>{q.classList.remove('up');q.textContent='♥'});first=null;busy=false},900)}}).textContent='♥'});
+
+function puzzle(){const img=any(['25722','25724','25734','25723']);let o=mix([0,1,2,3,4,5,6,7,8]);if(o.every((n,i)=>n===i))o.reverse();let sel=null,done=false;
+$('puzzle').innerHTML='';$('pm').textContent='Tap two pieces to swap them.';
+const tiles=o.map((_,i)=>add('puzzle',()=>{if(done)return;if(sel===null){sel=i;tiles[i].classList.add('sel');return}
+tiles[sel].classList.remove('sel');[o[sel],o[i]]=[o[i],o[sel]];sel=null;draw();
+if(o.every((n,k)=>n===k)){done=true;$('pm').textContent='Solved! Picture perfect, just like you.';burst()}}));
+function draw(){tiles.forEach((t,i)=>{t.style.backgroundImage=`url(img/${img}.jpg)`;t.style.backgroundPosition=`${o[i]%3*50}% ${(o[i]/3|0)*50}%`;t.setAttribute('aria-label','Puzzle piece '+(o[i]+1))})}draw()}
+$('again').onclick=puzzle;puzzle();
+
+let last='';
+$('lucky').onclick=()=>{const all=['Coupon: one treat, paid by Hamza 🍗','You win unlimited rant time 🎧','Rare drop: best friend of the year 🏆','Hamza owes you one chai ☕','Your smile is today’s jackpot ✨','Coupon: you win the next argument 👑','Plot twist: you are loved a lot 💖','Jackpot! Ask Hamza for ice cream 🍦'];
+last=any(all.filter(q=>q!==last));$('fortune').textContent=last;if(Math.random()<.4)burst()};
+
+const c=document.getElementById('c'),g=c.getContext('2d');
+let P=[];
+function size(){c.width=innerWidth;c.height=innerHeight}size();onresize=size;
+const make=(px,py)=>({x:px??Math.random()*innerWidth,y:py??Math.random()*innerHeight,z:.4+Math.random(),r:Math.random()*6,s:Math.random()*.05+.01,col:['#e0607e','#ffb3c1','#eec880'][Math.random()*3|0]});
+for(let i=0;i<45;i++)P.push(make());
+document.getElementById('open').onclick=e=>{const on=document.getElementById('letter').classList.toggle('on');
+e.target.textContent=on?'Close the letter':'Open the letter';e.target.setAttribute('aria-expanded',on);
+if(on){const q=e.target.getBoundingClientRect();for(let i=0;i<50;i++)P.push(make(q.x+Math.random()*q.width,q.y))}};
+function tick(){
+if(x===null){a+=v+(still?0:.25);v*=.94}
+ring.style.transform=`translateZ(-230px) rotateX(-5deg) rotateY(${a}deg)`;
+g.clearRect(0,0,c.width,c.height);
+P.forEach(p=>{p.y+=p.z*1.2;p.r+=p.s;p.x+=Math.sin(p.r)*p.z;
+g.save();g.translate(p.x,p.y);g.rotate(p.r);g.scale(Math.cos(p.r*1.7),1);g.globalAlpha=Math.min(1,p.z*.7);g.fillStyle=p.col;
+g.beginPath();g.ellipse(0,0,5*p.z,9*p.z,0,0,7);g.fill();g.restore();
+if(p.y>c.height+20){p.y=-20;p.x=Math.random()*c.width}});
+if(P.length>145)P.splice(45,P.length-145);
+requestAnimationFrame(tick)}
+tick();
+</script>
+<script>
+for(let i=0;i<28;i++){const f=document.createElement('b');f.textContent=['🌸','🌺','🌼','🌷'][i%4];
+f.style.cssText=`left:${(i%4)*25+Math.random()*16}%;top:${(i/4|0)*14+Math.random()*8}%;font-size:${28+Math.random()*44}px;animation-delay:-${Math.random()*7}s`;
+document.querySelector('.orbs').append(f)}
+</script>
+</body>
+</html>
